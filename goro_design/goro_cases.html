@@ -32,7 +32,7 @@
   .cases-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--g2);border:var(--bd-dark)}
   .case-card{background:var(--white)}
   .case-head{padding:12px 18px;border-bottom:2px solid var(--g2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
-  .case-client{font-size:13px;font-weight:500}.case-type{font-size:11px;color:var(--g3);font-weight:500}
+  .case-what{font-size:15px;font-weight:700;line-height:1.5}.case-who{font-size:11px;color:var(--g3);font-weight:500}
   .case-ba{display:grid;grid-template-columns:1fr 28px 1fr}
   .case-side-lbl{font-size:11px;letter-spacing:.12em;color:var(--g3);padding:8px 14px;border-bottom:2px solid var(--g2);font-weight:400}
   .case-side-lbl.al{color:var(--green);font-weight:500}
@@ -286,7 +286,7 @@ function playInline(btn, src){
 }
 function caseHTML(c){
   return `<div class="case-card">
-    <div class="case-head"><span class="case-client">${esc(c.client)}</span><span class="case-type">${esc(c.type)}</span></div>
+    <div class="case-head"><span class="case-what">${esc(c.type)}</span><span class="case-who">${esc(c.client)}</span></div>
     <div class="case-ba">
       <div><div class="case-side-lbl">Before</div><div class="case-img"><img src="${esc(c.before_img)}" loading="lazy"></div><div class="case-caption">${esc(c.before_label)}</div></div>
       <div class="arr-col">→</div>
@@ -505,7 +505,7 @@ async function delCase(id){
 function renderManage(){
   const list=document.getElementById('manage-list');
   if(!CASES.length){list.innerHTML='<p style="font-size:12px;color:#8a877f;padding:8px 0">事例はまだありません</p>';return;}
-  list.innerHTML=CASES.map((c,i)=>`<div class="entry-item" data-i="${i}" style="cursor:pointer" onclick="editCase('${c.id}')" title="クリックで編集"><span class="entry-grip" draggable="true" title="ドラッグで並べ替え" onclick="event.stopPropagation()">⠿</span><span class="entry-num">${i+1}</span><img class="entry-thumb" src="${esc(c.before_img||c.after_img||'')}"><div class="entry-name" style="flex:1"><span style="color:#1a1a18">${esc(c.client)}</span><div class="entry-sub">${esc(c.type)}</div></div><span class="entry-move" onclick="event.stopPropagation()"><button type="button" title="一番上へ" aria-label="一番上へ" ${i===0?'disabled':''} onclick="moveCase(${i},0)">⤒</button><button type="button" title="1つ上へ" aria-label="1つ上へ" ${i===0?'disabled':''} onclick="moveCase(${i},${i-1})">▲</button><button type="button" title="1つ下へ" aria-label="1つ下へ" ${i===CASES.length-1?'disabled':''} onclick="moveCase(${i},${i+1})">▼</button></span><span class="entry-editlbl" style="font-size:11px;color:#8a877f;margin-right:8px">✏️ 編集</span><button class="adel-btn" onclick="event.stopPropagation();delCase('${c.id}')">削除</button></div>`).join('');
+  list.innerHTML=CASES.map((c,i)=>`<div class="entry-item" data-i="${i}" style="cursor:pointer" onclick="editCase('${c.id}')" title="クリックで編集"><span class="entry-grip" draggable="true" title="ドラッグで並べ替え" onclick="event.stopPropagation()">⠿</span><span class="entry-num">${i+1}</span><img class="entry-thumb" src="${esc(c.before_img||c.after_img||'')}"><div class="entry-name" style="flex:1"><strong style="color:#1a1a18;font-weight:700">${esc(c.type)}</strong><div class="entry-sub">${esc(c.client)}</div></div><span class="entry-move" onclick="event.stopPropagation()"><button type="button" title="一番上へ" aria-label="一番上へ" ${i===0?'disabled':''} onclick="moveCase(${i},0)">⤒</button><button type="button" title="1つ上へ" aria-label="1つ上へ" ${i===0?'disabled':''} onclick="moveCase(${i},${i-1})">▲</button><button type="button" title="1つ下へ" aria-label="1つ下へ" ${i===CASES.length-1?'disabled':''} onclick="moveCase(${i},${i+1})">▼</button></span><span class="entry-editlbl" style="font-size:11px;color:#8a877f;margin-right:8px">✏️ 編集</span><button class="adel-btn" onclick="event.stopPropagation();delCase('${c.id}')">削除</button></div>`).join('');
 }
 
 /* ====== 並べ替え（動かしたらすぐ保存・公開ページに反映） ====== */

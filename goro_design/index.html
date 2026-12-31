@@ -124,8 +124,8 @@
   .cases-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--g2);border:var(--bd-dark)}
   .case-card{background:var(--white)}
   .case-head{padding:12px 18px;border-bottom:2px solid var(--g2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
-  .case-client{font-size:13px;font-weight:500}
-  .case-type{font-size:11px;color:var(--g3);font-weight:500}
+  .case-what{font-size:15px;font-weight:700;line-height:1.5}
+  .case-who{font-size:11px;color:var(--g3);font-weight:500}
   .case-ba{display:grid;grid-template-columns:1fr 28px 1fr}
   .case-side-lbl{font-size:11px;letter-spacing:.12em;color:var(--g3);padding:8px 14px;border-bottom:2px solid var(--g2);font-weight:400}
   .case-side-lbl.al{color:var(--green);font-weight:500}
@@ -496,8 +496,8 @@
     <div class="cases-grid" id="casesGrid">
     <div class="case-card">
       <div class="case-head">
-        <span class="case-client">イラストレーター823 様</span>
-        <span class="case-type">名刺 × キャラクターアニメ</span>
+        <span class="case-what">名刺 × キャラクターアニメ</span>
+        <span class="case-who">イラストレーター823 様</span>
       </div>
       <div class="case-ba">
         <div>
@@ -518,8 +518,8 @@
     </div>
     <div class="case-card">
       <div class="case-head">
-        <span class="case-client">株式会社ネオマチ 様</span>
-        <span class="case-type">カード × ゲームキャラクター動画</span>
+        <span class="case-what">カード × ゲームキャラクター動画</span>
+        <span class="case-who">株式会社ネオマチ 様</span>
       </div>
       <div class="case-ba">
         <div>
@@ -540,8 +540,8 @@
     </div>
     <div class="case-card">
       <div class="case-head">
-        <span class="case-client">似顔絵師・四季彩画家 神生 様</span>
-        <span class="case-type">名刺 × 自己紹介動画</span>
+        <span class="case-what">名刺 × 自己紹介動画</span>
+        <span class="case-who">似顔絵師・四季彩画家 神生 様</span>
       </div>
       <div class="case-ba">
         <div>
@@ -562,8 +562,8 @@
     </div>
     <div class="case-card">
       <div class="case-head">
-        <span class="case-client">ギャラリーゴロー 溝口聡志</span>
-        <span class="case-type">名刺 × 自己紹介動画</span>
+        <span class="case-what">名刺 × 自己紹介動画</span>
+        <span class="case-who">ギャラリーゴロー 溝口聡志</span>
       </div>
       <div class="case-ba">
         <div>
@@ -979,8 +979,8 @@ function renderCasesGrid(effectiveCases){
   document.getElementById('casesGrid').innerHTML = effectiveCases.map(c => `
     <div class="case-card">
       <div class="case-head">
-        <span class="case-client">${c.client}</span>
-        <span class="case-type">${c.type}</span>
+        <span class="case-what">${c.type}</span>
+        <span class="case-who">${c.client}</span>
       </div>
       <div class="case-ba">
         <div>
