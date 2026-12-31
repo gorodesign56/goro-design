@@ -87,6 +87,17 @@
   .entry-list{display:flex;flex-direction:column;gap:6px;margin-top:16px}
   .entry-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e0ddd5;padding:10px 14px;transition:border-color .15s}
   .entry-item:hover{border-color:#1e5c4e}
+  .entry-item.dragging{opacity:.4}
+  .entry-item.drop-before{box-shadow:0 -3px 0 #1e5c4e}
+  .entry-item.drop-after{box-shadow:0 3px 0 #1e5c4e}
+  .entry-grip{cursor:grab;color:#a9a69d;font-size:18px;line-height:1;padding:6px 2px;user-select:none}
+  .entry-num{font-size:12px;color:#8a877f;min-width:20px;text-align:right}
+  .entry-move{display:flex;gap:4px;flex-shrink:0}
+  .entry-move button{width:32px;height:32px;border:1px solid #d5d2c9;background:#fff;color:#1a1a18;font-size:12px;cursor:pointer;padding:0}
+  .entry-move button:hover:not(:disabled){border-color:#1e5c4e;color:#1e5c4e}
+  .entry-move button:disabled{opacity:.25;cursor:default}
+  .entry-list.saving{opacity:.6;pointer-events:none}
+  @media(max-width:640px){.entry-grip,.entry-editlbl{display:none}.entry-item{gap:8px;padding:10px 8px}}
   .entry-thumb{width:40px;height:40px;object-fit:cover;flex-shrink:0;background:#f0efe9}
   .entry-name{font-size:13px;color:#1a1a18;flex:1}.entry-sub{font-size:11px;color:#8a877f}
   .adel-btn{background:#fff;border:1px solid #b0472f;color:#b0472f;font-size:11px;padding:4px 10px;cursor:pointer;font-family:var(--sans);flex-shrink:0}
@@ -221,7 +232,7 @@
       </div>
       <button class="asave-btn" id="save-btn" onclick="saveCase()">追加する</button>
       <button class="cancel-edit-btn" id="cancel-btn" style="display:none" onclick="cancelEdit()">キャンセル</button>
-      <p class="divider">▼ 登録済み事例（クリックで編集）</p>
+      <p class="divider">▼ 登録済み事例（クリックで編集／⠿ をドラッグ、または ▲▼ で並べ替え）</p>
       <div class="entry-list" id="manage-list"></div>
       <div class="savebox">
         <strong>✓ 変更はすぐにサイトへ反映されます</strong>
@@ -494,8 +505,54 @@ async function delCase(id){
 function renderManage(){
   const list=document.getElementById('manage-list');
   if(!CASES.length){list.innerHTML='<p style="font-size:12px;color:#8a877f;padding:8px 0">事例はまだありません</p>';return;}
-  list.innerHTML=CASES.map(c=>`<div class="entry-item" style="cursor:pointer" onclick="editCase('${c.id}')" title="クリックで編集"><img class="entry-thumb" src="${esc(c.before_img||c.after_img||'')}"><div class="entry-name" style="flex:1"><span style="color:#1a1a18">${esc(c.client)}</span><div class="entry-sub">${esc(c.type)}</div></div><span style="font-size:11px;color:#8a877f;margin-right:8px">✏️ 編集</span><button class="adel-btn" onclick="event.stopPropagation();delCase('${c.id}')">削除</button></div>`).join('');
+  list.innerHTML=CASES.map((c,i)=>`<div class="entry-item" data-i="${i}" style="cursor:pointer" onclick="editCase('${c.id}')" title="クリックで編集"><span class="entry-grip" draggable="true" title="ドラッグで並べ替え" onclick="event.stopPropagation()">⠿</span><span class="entry-num">${i+1}</span><img class="entry-thumb" src="${esc(c.before_img||c.after_img||'')}"><div class="entry-name" style="flex:1"><span style="color:#1a1a18">${esc(c.client)}</span><div class="entry-sub">${esc(c.type)}</div></div><span class="entry-move" onclick="event.stopPropagation()"><button type="button" title="一番上へ" aria-label="一番上へ" ${i===0?'disabled':''} onclick="moveCase(${i},0)">⤒</button><button type="button" title="1つ上へ" aria-label="1つ上へ" ${i===0?'disabled':''} onclick="moveCase(${i},${i-1})">▲</button><button type="button" title="1つ下へ" aria-label="1つ下へ" ${i===CASES.length-1?'disabled':''} onclick="moveCase(${i},${i+1})">▼</button></span><span class="entry-editlbl" style="font-size:11px;color:#8a877f;margin-right:8px">✏️ 編集</span><button class="adel-btn" onclick="event.stopPropagation();delCase('${c.id}')">削除</button></div>`).join('');
 }
+
+/* ====== 並べ替え（動かしたらすぐ保存・公開ページに反映） ====== */
+let moving=false;
+async function moveCase(from,to){
+  if(moving||from===to||from<0||to<0||from>=CASES.length||to>=CASES.length) return;
+  if(!session){alert('ログインしてください');return;}
+  moving=true;
+  const list=document.getElementById('manage-list');
+  CASES.splice(to,0,CASES.splice(from,1)[0]);
+  renderManage(); list.classList.add('saving');
+  try{
+    for(let i=0;i<CASES.length;i++){
+      if(CASES[i].sort_order===i+1) continue;
+      const {data,error}=await SB.from('site_cases').update({sort_order:i+1}).eq('id',CASES[i].id).select('id');
+      if(error) throw error;
+      if(!data||!data.length) throw new Error('保存できませんでした。ログインし直してください');
+      CASES[i].sort_order=i+1;
+    }
+    renderAll(); toast('並び順を保存しました ✓');
+  }catch(e){
+    console.error(e); alert('並べ替えの保存に失敗しました：'+(e.message||e));
+    await loadCases(); renderManage();
+  }finally{ moving=false; list.classList.remove('saving'); }
+}
+(function(){
+  const list=document.getElementById('manage-list'); let from=null;
+  const clear=()=>list.querySelectorAll('.drop-before,.drop-after').forEach(e=>e.classList.remove('drop-before','drop-after'));
+  const after=(e,row)=>{const r=row.getBoundingClientRect();return e.clientY>r.top+r.height/2;};
+  list.addEventListener('dragstart',e=>{
+    const g=e.target.closest&&e.target.closest('.entry-grip'); if(!g){e.preventDefault();return;}
+    const row=g.closest('.entry-item'); from=+row.dataset.i;
+    e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(from));
+    e.dataTransfer.setDragImage(row,20,20); setTimeout(()=>row.classList.add('dragging'),0);
+  });
+  list.addEventListener('dragover',e=>{
+    if(from===null) return; e.preventDefault(); clear();
+    const row=e.target.closest('.entry-item'); if(row) row.classList.add(after(e,row)?'drop-after':'drop-before');
+  });
+  list.addEventListener('drop',e=>{
+    if(from===null) return; e.preventDefault(); clear();
+    const row=e.target.closest('.entry-item'); if(!row) return;
+    let to=+row.dataset.i+(after(e,row)?1:0); if(to>from) to--;
+    const f=from; from=null; moveCase(f,to);
+  });
+  list.addEventListener('dragend',()=>{from=null;clear();list.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging'));});
+})();
 
 /* ====== 認証 ====== */
 function reflectAuth(){
